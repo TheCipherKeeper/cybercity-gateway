@@ -1,0 +1,28 @@
+services:
+  broker:
+    image: redpandadata/redpanda:latest
+    command: redpanda start --overprovisioned --smp 1 --memory 1G
+    ports:
+      - "9092:9092"
+    volumes:
+      - broker-data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  gateway:
+    build: { context: . }
+    depends_on: [broker]
+    env_file: .env
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "/cybercity-gateway", "-check"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  broker-data:

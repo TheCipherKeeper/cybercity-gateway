@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "lint": [
+    ["gofmt", "-l", "."],
+    ["go", "vet", "./..."]
+  ],
+  "tests": [
+    ["go", "test", "./..."]
+  ],
+  "build": {
+    "commands": [
+      ["go", "build", "-o", "bin/cybercity-gateway", "./cmd/cybercity-gateway"]
+    ],
+    "outputs": ["bin/cybercity-gateway"]
+  },
+  "deploy": [
+    ["docker", "compose", "config"],
+    ["docker", "compose", "up", "-d", "--build"],
+    ["curl", "--fail", "--silent", "http://localhost:8080/healthz"],
+    ["curl", "--fail", "--silent", "http://localhost:8080/healthz"]
+  ]
+}
